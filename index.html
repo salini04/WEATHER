@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkyCast Weather App</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* =========================
+   GLOBAL
+========================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(
+        to bottom,     /* 6281DC, 9FB0E8 , 1B2D52, 4D608E, E0BACF  */
+        #E0BACF,
+        #7BBDE8,
+        #4E8EA2,
+        #0A4174,
+        #6281DC
+    );
+
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+    transition: background 0.6s ease;
+}
+
+/* =========================
+   MAIN APP
+========================= */
+
+.weather-app{
+    width:100%;
+    max-width:1100px;
+
+    background:rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+
+    border:1px solid rgba(255,255,255,0.15);
+
+    border-radius:35px;
+    overflow:hidden;
+
+    box-shadow:
+    0 15px 40px rgba(0,0,0,0.35);
+}
+
+/* =========================
+   TOP SECTION
+========================= */
+
+.top-section{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:30px;
+    padding:40px;
+    flex-wrap:wrap;
+}
+
+/* =========================
+   LEFT INFO
+========================= */
+
+.left{
+    flex:1;
+    min-width:250px;
+}
+
+.location{
+    font-size:2.4rem;
+    font-weight:700;
+    color:white;
+}
+
+.date{
+    margin-top:10px;
+    color:#dbefff;
+    font-size:1rem;
+    line-height:1.7;
+}
+
+.temperature{
+    margin-top:40px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.temperature h1{
+    font-size:6rem;
+    color:white;
+    line-height:1;
+}
+
+.feels{
+    margin-top:10px;
+    color:#d7efff;
+    font-size:1rem;
+}
+
+/* =========================
+   CENTER WEATHER ICON
+========================= */
+
+.center{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-width:250px;
+}
+
+.weather-icon{
+    position:relative;
+    width:220px;
+    height:220px;
+}
+
+/* SUN */
+
+.sun{
+    position:absolute;
+    width:120px;
+    height:120px;
+    background:linear-gradient(to bottom,#ffd95c,#ffb703);
+    border-radius:50%;
+    top:10px;
+    right:25px;
+
+    box-shadow:
+    0 0 40px rgba(255,196,0,0.7);
+}
+
+/* CLOUDS */
+
+.cloud{
+    position:absolute;
+    background:#f1f1f1;
+    border-radius:100px;
+    filter:drop-shadow(0 10px 12px rgba(0,0,0,0.2));
+}
+
+.cloud1{
+    width:150px;
+    height:60px;
+    bottom:70px;
+    left:20px;
+}
+
+.cloud1::before{
+    content:'';
+    position:absolute;
+    width:70px;
+    height:70px;
+    background:#f1f1f1;
+    border-radius:50%;
+    left:15px;
+    top:-30px;
+}
+
+.cloud1::after{
+    content:'';
+    position:absolute;
+    width:80px;
+    height:80px;
+    background:#f1f1f1;
+    border-radius:50%;
+    right:15px;
+    top:-40px;
+}
+
+.cloud2{
+    width:120px;
+    height:55px;
+    bottom:35px;
+    right:10px;
+    opacity:0.9;
+}
+
+/* =========================
+   RIGHT SIDE
+========================= */
+
+.right{
+    flex:1;
+    min-width:220px;
+}
+
+.weather-condition{
+    font-size:2rem;
+    font-weight:600;
+    color:white;
+    margin-bottom:25px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+}
+
+.stat-box{
+    background:rgba(255,255,255,0.1);
+    border-radius:20px;
+    padding:18px;
+
+    color:white;
+
+    transition:0.3s;
+}
+
+.stat-box:hover{
+    transform:translateY(-5px);
+    background:rgba(255,255,255,0.15);
+}
+
+.stat-title{
+    font-size:0.9rem;
+    opacity:0.8;
+}
+
+.stat-value{
+    margin-top:8px;
+    font-size:1.3rem;
+    font-weight:600;
+}
+
+/* =========================
+   SEARCH
+========================= */
+
+.search-bar{
+    padding:0 40px 35px;
+}
+
+.search-container{
+    width:100%;
+    display:flex;
+    gap:15px;
+}
+
+.search-container input{
+    flex:1;
+
+    border:none;
+    outline:none;
+
+    padding:18px 25px;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,0.12);
+
+    color:white;
+    font-size:1rem;
+}
+
+.search-container input::placeholder{
+    color:#dcefff;
+}
+
+.search-container button{
+    border:none;
+    outline:none;
+
+    padding:18px 30px;
+
+    border-radius:18px;
+
+    background:linear-gradient(
+        to right,
+        #4E8EA2,
+        #0A4174
+    );
+
+    color:white;
+    font-size:1rem;
+    font-weight:600;
+
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.search-container button:hover{
+    transform:scale(1.05);
+}
+
+/* =========================
+   FORECAST
+========================= */
+
+.forecast-section{
+    padding:0 25px 30px;
+}
+
+.forecast-title{
+    color:white;
+    font-size:1.4rem;
+    margin-bottom:20px;
+    padding-left:15px;
+}
+
+.forecast-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:18px;
+}
+
+.forecast-card{
+    background:rgba(255,255,255,0.08);
+    border-radius:22px;
+    padding:20px;
+    text-align:center;
+
+    transition:0.3s;
+}
+
+.forecast-card:hover{
+    transform:translateY(-8px);
+    background:rgba(255,255,255,0.14);
+}
+
+.forecast-day{
+    color:#dcefff;
+    margin-bottom:15px;
+}
+
+.forecast-icon{
+    font-size:2rem;
+    margin-bottom:12px;
+}
+
+.forecast-temp{
+    color:white;
+    font-size:1.4rem;
+    font-weight:600;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+
+    .top-section{
+        flex-direction:column;
+        text-align:center;
+    }
+
+    .temperature{
+        justify-content:center;
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:600px){
+
+    .weather-app{
+        border-radius:25px;
+    }
+
+    .top-section{
+        padding:30px 20px;
+    }
+
+    .search-bar{
+        padding:0 20px 25px;
+    }
+
+    .search-container{
+        flex-direction:column;
+    }
+
+    .temperature h1{
+        font-size:4.5rem;
+    }
+
+    .location{
+        font-size:2rem;
+    }
+
+    .forecast-container{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+}
+
+/* =========================
+   DAY / NIGHT THEMES
+========================= */
+
+body.day {
+    background: linear-gradient(
+        to bottom,
+        #f19dcc,
+        #7BBDE8,
+        #4E8EA2,
+        #0A4174,
+        #6281DC
+    );
+}
+
+body.night {
+    background: linear-gradient(
+        to bottom,
+        #0b1a3a,
+        #1c2b4a,
+        #050914
+    );
+}
+
+.forecast-icon img{
+    width:50px;
+    height:50px;
+}
+
+
+</style>
+</head>
+<body>
+
+<div class="weather-app">
+
+    <!-- TOP -->
+    <div class="top-section">
+
+        <!-- LEFT -->
+        <div class="left">
+
+            <h1 class="location" id="location">
+                Kolkata
+            </h1>
+
+            <div class="date"   id="date">
+                Monday,   16 May 2026
+            </div>
+
+            <div class="temperature">
+                <h1 id="temp">29°</h1>
+            </div>
+
+            <div class="feels" id="feels">
+                Feels like 32°
+            </div>
+
+        </div>
+
+        <!-- CENTER -->
+        <div class="center">
+
+            <div class="weather-icon">
+
+                <div class="sun"></div>
+
+                <div class="cloud cloud1"></div>
+
+                <div class="cloud cloud2"></div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="right">
+
+            <h2 class="weather-condition" id="condition">
+                Partly Cloudy
+            </h2>
+
+            <div class="stats">
+
+                <div class="stat-box">
+                    <div class="stat-title">Humidity</div>
+                    <div class="stat-value" id="humidity">62%</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-title">Wind</div>
+                    <div class="stat-value" id="wind">14 km/h</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-title">Pressure</div>
+                    <div class="stat-value" id="pressure">1012 mb</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-title">UV Index</div>
+                    <div class="stat-value" id="uv">6</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-bar">
+
+        <form class="search-container" id="weatherForm">
+
+            <input
+                type="text"
+                placeholder="Search city..."
+                id="searchInput"
+            />
+
+            <button type="submit">
+                Search
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- FORECAST -->
+    <div class="forecast-section">
+
+        <h2 class="forecast-title">
+            7-Day Forecast
+        </h2>
+
+       <div class="forecast-container" id="forecastContainer">
+
+            <div class="forecast-card">
+                <div class="forecast-day">Sun</div>
+                <div class="forecast-icon">☀️</div>
+                <div class="forecast-temp">31°</div>
+            </div>
+
+            <div class="forecast-card">
+                <div class="forecast-day">Mon</div>
+                <div class="forecast-icon">⛅</div>
+                <div class="forecast-temp">28°</div>
+            </div>
+
+            <div class="forecast-card">
+                <div class="forecast-day">Tue</div>
+                <div class="forecast-icon">🌧️</div>
+                <div class="forecast-temp">24°</div>
+            </div>
+
+            <div class="forecast-card">
+                <div class="forecast-day">Wed</div>
+                <div class="forecast-icon">⛈️</div>
+                <div class="forecast-temp">22°</div>
+            </div>
+
+            <div class="forecast-card">
+                <div class="forecast-day">Thu</div>
+                <div class="forecast-icon">🌦️</div>
+                <div class="forecast-temp">26°</div>
+            </div>
+
+            <div class="forecast-card">
+                <div class="forecast-day">Fri</div>
+                <div class="forecast-icon">☁️</div>
+                <div class="forecast-temp">27°</div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_KEY = "abf0ef7771bf44b7a9b53737260105";  // https://api.weatherapi.com/v1/current.json?key=${API_KEY}&q=${city}&aqi=yes
+
+const form = document.getElementById("weatherForm");
+
+/* =========================
+   CLOCK
+========================= */
+
+function updateClock(){
+    const now = new Date();
+    document.getElementById("date").innerText =
+    now.toLocaleString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+/* =========================
+   THEME (DAY/NIGHT)
+========================= */
+
+function updateTheme(){
+    const h = new Date().getHours();
+
+    if(h >= 6 && h < 18){
+        document.body.classList.add("day");
+        document.body.classList.remove("night");
+    } else {
+        document.body.classList.add("night");
+        document.body.classList.remove("day");
+    }
+}
+setInterval(updateTheme,600000);
+updateTheme();
+
+/* =========================
+   WEATHER THEME
+========================= */
+
+function setWeatherTheme(text){
+
+    if(document.body.classList.contains("night")) return;
+
+    text = text.toLowerCase();
+
+    document.body.classList.remove("clear","cloudy","rain");
+
+    if(text.includes("rain") || text.includes("storm")){
+        document.body.classList.add("rain");
+    }
+    else if(text.includes("cloud")){
+        document.body.classList.add("cloudy");
+    }
+    else{
+        document.body.classList.add("clear");
+    }
+}
+
+function renderForecast(forecastDays) {
+    const container = document.getElementById("forecastContainer");
+    container.innerHTML = "";
+
+    forecastDays.forEach(day => {
+
+        const date = new Date(day.date);
+
+        const card = document.createElement("div");
+        card.className = "forecast-card";
+
+        card.innerHTML = `
+            <div class="forecast-day">
+                ${date.toLocaleDateString("en-US", { weekday: "short" })}
+            </div>
+
+            <div class="forecast-icon">
+                <img src="${day.day.condition.icon}" />
+            </div>
+
+            <div class="forecast-temp">
+                ${Math.round(day.day.maxtemp_c)}°
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+/* =========================
+   API CALL
+========================= */
+
+form.addEventListener("submit", async (e)=>{
+
+    e.preventDefault();
+
+    const city = document.getElementById("searchInput").value.trim();
+    if(!city) return;
+
+    const res = await fetch(
+        `https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${city}&days=7&aqi=yes`
+    );
+
+    const data = await res.json();
+
+    if(data.error){
+        alert(data.error.message);
+        return;
+    }
+
+    document.getElementById("location").innerText =
+    `${data.location.name}, ${data.location.country}`;
+
+    document.getElementById("temp").innerText =
+    data.current.temp_c + "°";
+
+    document.getElementById("feels").innerText =
+    "Feels like " + data.current.feelslike_c + "°";
+
+    document.getElementById("condition").innerText =
+    data.current.condition.text;
+
+    document.getElementById("humidity").innerText =
+    data.current.humidity + "%";
+
+    document.getElementById("wind").innerText =
+    data.current.wind_kph + " km/h";
+
+    document.getElementById("pressure").innerText =
+    data.current.pressure_mb + " mb";
+
+    document.getElementById("uv").innerText =
+    data.current.uv;
+
+    setWeatherTheme(data.current.condition.text);
+    renderForecast(data.forecast.forecastday);
+
+});
+</script>
+
+</body>
+</html>
